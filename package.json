@@ -1,0 +1,23 @@
+{
+  "name": "projeto-de-software",
+  "version": "1.0.0",
+  "description": "O Estoque Fácil é um sistema de controle de estoque e registro de vendas desenvolvido para pequenas lojas de materiais de construção.",
+  "main": "script.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/404kawakami-alt/estoque-facil-mvp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/404kawakami-alt/estoque-facil-mvp/issues"
+  },
+  "homepage": "https://github.com/404kawakami-alt/estoque-facil-mvp#readme",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

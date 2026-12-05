@@ -1,3 +1,6 @@
+
+/* PRODUTOS INICIAIS */
+
 const initial = [
     { id: 1, name: 'Martelo de Unha 25 mm', price: 3990, stock: 20 },
     { id: 2, name: 'Tinta Acrílica Branca 3,6 L', price: 8990, stock: 15 },
@@ -12,9 +15,16 @@ const initial = [
 let products = initial;
 let result;
 
+
+/* ARMAZENAMENTO LOCAL */
+
 try {
     const saved = localStorage.getItem('estoque-facil-v1');
-    if (saved) products = JSON.parse(saved);
+
+    if (saved) {
+        products = JSON.parse(saved);
+    }
+
 } catch (e) {
     console.warn('Armazenamento indisponível', e);
 }
@@ -25,11 +35,16 @@ function save() {
             'estoque-facil-v1',
             JSON.stringify(products)
         );
+
         return true;
+
     } catch (e) {
         return false;
     }
 }
+
+
+/* FUNÇÕES AUXILIARES */
 
 const money = n => (n / 100).toLocaleString('pt-BR', {
     style: 'currency',
@@ -44,12 +59,17 @@ const esc = s => String(s)
 
 const screen = document.getElementById('screen');
 
+
+/* NAVEGAÇÃO ENTRE TELAS */
+
 function go(page) {
 
     // MENU PRINCIPAL
+
     if (page === 'home') {
         screen.innerHTML = `
             <h2>Menu principal</h2>
+
             <p>Selecione a operação que deseja realizar.</p>
 
             <button class="tile" onclick="go('products')">
@@ -69,7 +89,9 @@ function go(page) {
         `;
     }
 
+
     // LISTAGEM DE PRODUTOS
+
     if (page === 'products') {
         screen.innerHTML = `
             <h2>Produtos</h2>
@@ -82,6 +104,7 @@ function go(page) {
                             <th>Preço unitário</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         ${products.map(p => `
                             <tr>
@@ -99,7 +122,9 @@ function go(page) {
         `;
     }
 
+
     // CADASTRO DE PRODUTOS
+
     if (page === 'add') {
         screen.innerHTML = `
             <h2>Cadastrar produto</h2>
@@ -107,19 +132,23 @@ function go(page) {
             <form class="panel" onsubmit="addProduct(event)">
 
                 <label for="name">Nome do produto</label>
+
                 <input id="name" required maxlength="80">
 
                 <label for="price">Preço unitário (R$)</label>
+
                 <input id="price" type="number"
                     min="0.01" step="0.01" required>
 
                 <label for="initial">Estoque inicial</label>
+
                 <input id="initial" type="number"
                     min="0" step="1" required>
 
                 <p id="feedback" role="alert"></p>
 
                 <div class="actions">
+
                     <button class="primary">
                         Salvar produto
                     </button>
@@ -127,13 +156,16 @@ function go(page) {
                     <button type="button" onclick="go('products')">
                         Cancelar
                     </button>
+
                 </div>
 
             </form>
         `;
     }
 
+
     // CONSULTA DE ESTOQUE
+
     if (page === 'stock') {
         screen.innerHTML = `
             <h2>Consultar Estoque</h2>
@@ -147,11 +179,14 @@ function go(page) {
                             <th>Situação</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         ${products.map(p => `
                             <tr>
                                 <td>${esc(p.name)}</td>
+
                                 <td>${p.stock}</td>
+
                                 <td class="${p.stock <= 5 ? 'low' : ''}">
                                     ${p.stock === 0
                                         ? 'Sem estoque'
@@ -171,7 +206,9 @@ function go(page) {
         `;
     }
 
+
     // REGISTRO DE VENDA
+
     if (page === 'sale') {
         screen.innerHTML = `
             <h2>Registrar Venda</h2>
@@ -181,13 +218,17 @@ function go(page) {
                 <label for="product">Produto</label>
 
                 <select id="product" onchange="preview()" required>
-                    <option value="">Selecione um produto</option>
+
+                    <option value="">
+                        Selecione um produto
+                    </option>
 
                     ${products.map(p => `
                         <option value="${p.id}">
                             ${esc(p.name)} — ${money(p.price)}
                         </option>
                     `).join('')}
+
                 </select>
 
                 <p id="available" aria-live="polite"></p>
@@ -205,6 +246,7 @@ function go(page) {
                 </div>
 
                 <div class="actions">
+
                     <button class="primary">
                         Confirmar venda
                     </button>
@@ -212,13 +254,16 @@ function go(page) {
                     <button type="button" onclick="go('home')">
                         Cancelar
                     </button>
+
                 </div>
 
             </form>
         `;
     }
 
+
     // RESULTADO DA OPERAÇÃO
+
     if (page === 'result') {
         screen.innerHTML = `
             <h2>Resultado da operação</h2>
@@ -233,20 +278,25 @@ function go(page) {
                 </strong>
 
                 <p>${esc(result.message)}</p>
+
             </div>
 
             <div class="panel">
+
                 <strong>Produto:</strong> ${esc(result.name)}
 
                 <p>Quantidade solicitada: ${result.qty}</p>
+
                 <p>Estoque atual: ${result.stock} unidades</p>
 
                 ${result.ok
                     ? `<strong>Total: ${money(result.total)}</strong>`
                     : ''}
+
             </div>
 
             <div class="actions">
+
                 <button class="primary" onclick="go('sale')">
                     Nova venda
                 </button>
@@ -254,16 +304,23 @@ function go(page) {
                 <button onclick="go('home')">
                     Voltar ao menu
                 </button>
+
             </div>
         `;
     }
 
+
+    // ACESSIBILIDADE: FOCO NO TÍTULO
+
     const heading = screen.querySelector('h2');
+
     heading.tabIndex = -1;
     heading.focus();
 }
 
-// SELECIONAR PRODUTO
+
+/* SELECIONAR PRODUTO */
+
 function selected() {
     return products.find(
         p => p.id === Number(
@@ -272,45 +329,71 @@ function selected() {
     );
 }
 
-// CALCULAR VALOR DA VENDA
+
+/* CALCULAR VALOR DA VENDA */
+
 function preview() {
+
     const p = selected();
-    const q = Number(document.getElementById('qty').value);
+
+    const q = Number(
+        document.getElementById('qty').value
+    );
 
     document.getElementById('available').textContent =
         p ? `Estoque disponível: ${p.stock} unidades` : '';
 
     document.getElementById('total').textContent =
-        money(p && Number.isInteger(q) && q > 0
-            ? p.price * q
-            : 0);
+        money(
+            p && validarQuantidade(q)
+                ? calcularTotal(p.price, q)
+                : 0
+        );
 }
 
-// REALIZAR VENDA
+
+/* REALIZAR VENDA */
+
 function sell(e) {
+
     e.preventDefault();
 
     const p = selected();
-    const q = Number(document.getElementById('qty').value);
 
-    if (!p || !Number.isSafeInteger(q) || q < 1) {
+    const q = Number(
+        document.getElementById('qty').value
+    );
+
+    // Validar a quantidade solicitada
+
+    if (!p || !validarQuantidade(q)) {
         return;
     }
 
-    const ok = q <= p.stock;
+    // Verificar disponibilidade do estoque
+
+    const ok = verificarEstoque(p.stock, q);
+
     let persisted = true;
 
+    // Atualizar estoque quando a venda for válida
+
     if (ok) {
-        p.stock -= q;
+
+        p.stock = atualizarEstoque(p.stock, q);
+
         persisted = save();
     }
+
+    // Registrar resultado da operação
 
     result = {
         ok,
         name: p.name,
         qty: q,
         stock: p.stock,
-        total: p.price * q,
+        total: calcularTotal(p.price, q),
+
         message: ok
             ? persisted
                 ? 'O estoque foi atualizado automaticamente.'
@@ -321,8 +404,11 @@ function sell(e) {
     go('result');
 }
 
-// CADASTRAR PRODUTO
+
+/* CADASTRAR PRODUTO */
+
 function addProduct(e) {
+
     e.preventDefault();
 
     const name = document.getElementById('name').value.trim();
@@ -335,6 +421,8 @@ function addProduct(e) {
         document.getElementById('initial').value
     );
 
+    // Validar informações do produto
+
     if (
         !name ||
         !Number.isSafeInteger(price) ||
@@ -344,8 +432,11 @@ function addProduct(e) {
     ) {
         document.getElementById('feedback').textContent =
             'Informe dados válidos.';
+
         return;
     }
+
+    // Adicionar produto ao sistema
 
     products.push({
         id: Math.max(0, ...products.map(p => p.id)) + 1,
@@ -354,16 +445,22 @@ function addProduct(e) {
         stock
     });
 
+    // Salvar produto no armazenamento local
+
     if (!save()) {
+
         document.getElementById('feedback').textContent =
             'Não foi possível salvar no navegador.';
 
         products.pop();
+
         return;
     }
 
     go('products');
 }
 
-// INICIAR SISTEMA
+
+/* INICIAR SISTEMA */
+
 go('home');
