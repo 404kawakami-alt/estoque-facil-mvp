@@ -4,7 +4,8 @@
   "description": "O Estoque Fácil é um sistema de controle de estoque e registro de vendas desenvolvido para pequenas lojas de materiais de construção.",
   "main": "script.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "test:coverage": "jest --coverage --collectCoverageFrom=estoque.js --collectCoverageFrom=script.js"
   },
   "repository": {
     "type": "git",
@@ -18,6 +19,7 @@
   },
   "homepage": "https://github.com/404kawakami-alt/estoque-facil-mvp#readme",
   "devDependencies": {
-    "jest": "^30.5.2"
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2"
   }
 }

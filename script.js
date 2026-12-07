@@ -440,22 +440,23 @@ function addProduct(e) {
 
     const name = document.getElementById('name').value.trim();
 
-    const price = Math.round(
-        Number(document.getElementById('price').value) * 100
-    );
+    const priceInput = document.getElementById('price').value;
 
-    const stock = Number(
-        document.getElementById('initial').value
-    );
+    const stockInput = document.getElementById('initial').value;
+
+    const price = Math.round(Number(priceInput) * 100);
+
+    const stock = Number(stockInput);
 
     // Validar informações do produto
 
     if (
         !name ||
-        !Number.isSafeInteger(price) ||
-        price <= 0 ||
-        !Number.isSafeInteger(stock) ||
-        stock < 0
+        name.length > 80 ||
+        priceInput.trim() === '' ||
+        stockInput.trim() === '' ||
+        !validarPreco(price) ||
+        !validarEstoque(stock)
     ) {
         document.getElementById('feedback').textContent =
             'Informe dados válidos.';
@@ -491,3 +492,14 @@ function addProduct(e) {
 /* INICIAR SISTEMA */
 
 go('home');
+
+/* EXPORTAÇÃO PARA TESTES AUTOMATIZADOS */
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        go,
+        preview,
+        sell,
+        addProduct
+    };
+}
