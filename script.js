@@ -343,12 +343,12 @@ function preview() {
     document.getElementById('available').textContent =
         p ? `Estoque disponível: ${p.stock} unidades` : '';
 
+    const total = p && validarQuantidade(q)
+        ? calcularTotal(p.price, q)
+        : 0;
+
     document.getElementById('total').textContent =
-        money(
-            p && validarQuantidade(q)
-                ? calcularTotal(p.price, q)
-                : 0
-        );
+        money(total);
 }
 
 
@@ -364,25 +364,57 @@ function sell(e) {
         document.getElementById('qty').value
     );
 
-    // Validar a quantidade solicitada
+    // Validar produto e quantidade
 
     if (!p || !validarQuantidade(q)) {
         return;
     }
 
-    // Verificar disponibilidade do estoque
+    // Calcular o total antes de atualizar o estoque
 
-    const ok = verificarEstoque(p.stock, q);
+    const total = calcularTotal(p.price, q);
 
-    let persisted = true;
+    let ok = false;
+    let message = '';
 
-    // Atualizar estoque quando a venda for válida
+    // Validar regras de negócio
 
-    if (ok) {
+    if (!validarEstoque(p.stock)) {
+
+        message = 'O produto possui um estoque inválido.';
+
+    } else if (!validarPreco(p.price)) {
+
+        message = 'O produto possui um preço inválido.';
+
+    } else if (total === 0) {
+
+        message = 'Não foi possível calcular o valor da venda.';
+
+    } else if (!verificarEstoque(p.stock, q)) {
+
+        message = 'Estoque insuficiente. Reduza a quantidade e tente novamente.';
+
+    } else {
+
+        const estoqueAnterior = p.stock;
 
         p.stock = atualizarEstoque(p.stock, q);
 
-        persisted = save();
+        if (save()) {
+
+            ok = true;
+
+            message = 'O estoque foi atualizado automaticamente.';
+
+        } else {
+
+            // Restaurar estoque caso o salvamento falhe
+
+            p.stock = estoqueAnterior;
+
+            message = 'Não foi possível salvar a venda. O estoque não foi alterado.';
+        }
     }
 
     // Registrar resultado da operação
@@ -392,13 +424,8 @@ function sell(e) {
         name: p.name,
         qty: q,
         stock: p.stock,
-        total: calcularTotal(p.price, q),
-
-        message: ok
-            ? persisted
-                ? 'O estoque foi atualizado automaticamente.'
-                : 'Estoque atualizado nesta sessão, mas não foi possível salvar no navegador.'
-            : 'Estoque insuficiente. Reduza a quantidade e tente novamente.'
+        total,
+        message
     };
 
     go('result');
